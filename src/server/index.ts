@@ -1,6 +1,8 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
+import type { MiddlewareHandler } from 'hono';
 import { handleNeonAuth, type NeonAuthBindings } from './neon-auth';
+import { sameOriginWrites } from './same-origin';
 
 /*
  * Binding types stay structural (no Workers-only globals such as `Fetcher`):
@@ -23,7 +25,29 @@ type Bindings = NeonAuthBindings & {
  * origin. Answers 501 until the project's database/auth is provisioned.
  * Protect your own routes with `verifyAuthToken` from `./neon-auth/require-user`.
  */
+/*
+ * Every answer the Worker makes refuses to be shown in another site's frame
+ * (`public/_headers` holds the same rule for the files the assets answer).
+ * A WebSocket upgrade passes on untouched.
+ */
+const frameAncestorsSelf: MiddlewareHandler = async (c, next) => {
+  await next();
+
+  if (c.res.status === 101) {
+    return;
+  }
+
+  try {
+    c.res.headers.append('Content-Security-Policy', "frame-ancestors 'self'");
+  } catch {
+    c.res = new Response(c.res.body, c.res);
+    c.res.headers.append('Content-Security-Policy', "frame-ancestors 'self'");
+  }
+};
+
 const app = new Hono<{ Bindings: Bindings }>()
+  .use('*', frameAncestorsSelf)
+  .use('*', sameOriginWrites)
   .use('*', cors())
   .get('/api/health', (c) => c.json({ ok: true }))
   .all('/api/auth/*', (c) => handleNeonAuth(c.req.raw, c.env));

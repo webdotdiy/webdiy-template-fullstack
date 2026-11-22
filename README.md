@@ -104,6 +104,7 @@ below is inert — `/api/auth/*` answers 501.
 - **Protecting your own routes:** `verifyAuthToken(request)` from
   [src/server/neon-auth/require-user.ts](src/server/neon-auth/require-user.ts); the
   browser obtains the bearer token via `getAuthToken()`.
+- **App admins and "Delete my account":** call `requireAppAdmin(c)` before any admin route that uses DATABASE_URL, `requireRecentSignIn(c)` before deleting an account, and `neonAuthPost` for a POST to Neon's auth API (all in `src/server/neon-auth/app-admin.ts`). `sameOriginWrites` (`src/server/same-origin.ts`) is mounted on every path in `src/server/index.ts`; keep it. `framedOutsidePreview()` (`src/lib/framing.ts`) keeps destructive buttons off inside another site's frame.
 - **Standalone use** (outside WebDIY): put the `VITE_NEON_*` URLs in `.env` and
   a self-generated `NEON_AUTH_COOKIE_SECRET` in `.dev.vars` (see `.dev.vars.example`).
 
