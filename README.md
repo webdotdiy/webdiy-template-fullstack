@@ -115,3 +115,8 @@ below is inert — `/api/auth/*` answers 501.
 - **No filesystem writes.** Workers have no persistent local disk. Use R2 for blobs.
 - **No native modules** (`bcrypt`, `sharp`, `canvas`). Use pure-JS alternatives or Workers-compatible services.
 
+## Licence
+
+The starter code this project began from is under the MIT licence ([LICENSE](LICENSE)). The vendored auth proxy in [src/server/neon-auth/vendor/](src/server/neon-auth/vendor) is from Neon's `neon-js` repository, under the Apache License 2.0 ([its licence](src/server/neon-auth/vendor/LICENSE)).
+
+The UI components in src/components/ui/ are adapted from shadcn/ui (MIT, Copyright (c) 2023 shadcn).
