@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
+import { HTTPException } from 'hono/http-exception';
 import type { MiddlewareHandler } from 'hono';
 import { handleNeonAuth, type NeonAuthBindings } from './neon-auth';
 import { ownOrigin, sameOriginWrites } from './same-origin';
@@ -51,6 +52,21 @@ const app = new Hono<{ Bindings: Bindings }>()
   .use('*', cors())
   .get('/api/health', (c) => c.json({ ok: true }))
   .all('/api/auth/*', (c) => handleNeonAuth(c.req.raw, c.env));
+
+/*
+ * An HTTPException below 500 (csrf()'s 403 among them) answers as it says.
+ * Any other thrown error, a 5xx HTTPException included, goes to the log and
+ * answers a generic 500, so its message never reaches the browser.
+ */
+app.onError((err, c) => {
+  if (err instanceof HTTPException && err.status < 500) {
+    const res = err.getResponse();
+    return c.newResponse(res.body, res);
+  }
+
+  console.error(`[api] ${c.req.method} ${new URL(c.req.url).pathname} failed:`, err);
+  return c.text('Internal Server Error', 500);
+});
 
 // Every non-API path falls through to the static assets (and the SPA's index.html).
 app.all('*', (c) => c.env.ASSETS.fetch(c.req.raw));
