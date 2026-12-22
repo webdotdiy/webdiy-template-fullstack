@@ -155,7 +155,7 @@ describe("the built Worker's answer to a thrown error", () => {
       conflict.res.headers.get('content-security-policy') ?? '',
       /frame-ancestors 'self'/,
     );
-    assert.equal(conflict.res.headers.get('access-control-allow-origin'), '*');
+    assert.equal(conflict.res.headers.get('access-control-allow-origin'), 'https://check.example');
     assert.deepEqual(conflict.lines, [], 'nothing logged');
 
     const unauthorized = await call('/api/check/unauthorized');
